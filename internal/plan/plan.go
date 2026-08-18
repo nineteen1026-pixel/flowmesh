@@ -189,9 +189,6 @@ func (p *Plan) CriticalPath(g *dag.Graph) ([]string, error) {
 		if err != nil {
 			return nil, err
 		}
-		sort.SliceStable(successors, func(a, b int) bool {
-			return successors[a] < successors[b]
-		})
 		next := ""
 		for _, candidate := range successors {
 			if p.height[candidate] == p.height[current]-1 {
