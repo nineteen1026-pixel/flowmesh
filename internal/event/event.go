@@ -214,10 +214,14 @@ func (b *Bus) ExportTo(reg *metrics.Registry) error {
 	if reg == nil {
 		return nil
 	}
-	if err := reg.Set(MetricEventsPublished, int64(b.seq)); err != nil {
+	b.mu.Lock()
+	published := int64(b.seq)
+	dropped := int64(b.dropped)
+	b.mu.Unlock()
+	if err := reg.Set(MetricEventsPublished, published); err != nil {
 		return err
 	}
-	return reg.Set(MetricEventsDropped, int64(b.dropped))
+	return reg.Set(MetricEventsDropped, dropped)
 }
 
 // Subscribers reports the number of live subscriptions.

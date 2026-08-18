@@ -107,7 +107,7 @@ func (r *Registry) Set(name string, value int64) error {
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	r.counters[name] += value
+	r.counters[name] = value
 	return nil
 }
 
