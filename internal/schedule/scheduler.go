@@ -269,11 +269,14 @@ func (e *execution) runBatch(ctx context.Context, batch plan.Batch) {
 		Fields:  map[string]string{"size": fmt.Sprintf("%d", batch.Size())},
 	})
 
-	// The fan-out never exceeds the batch size, so a worker only ever
-	// waits on a concurrency token.
+	// The fan-out never exceeds the batch size nor the global token
+	// budget, so a worker only ever waits on a per type limit.
 	slots := s.maxParallel
 	if slots > batch.Size() {
 		slots = batch.Size()
+	}
+	if global := s.limiter.Global(); slots > global {
+		slots = global
 	}
 	if slots < 1 {
 		slots = 1

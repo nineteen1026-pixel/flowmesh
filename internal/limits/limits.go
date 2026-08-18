@@ -114,14 +114,13 @@ func (l *Limiter) InUseFor(key string) int {
 func (l *Limiter) TryAcquire(key string) error {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	if capacity, ok := l.perKey[key]; ok {
-		if l.keyInUse[key] >= capacity {
-			l.rejected++
-			return &BusyError{Key: key, Capacity: capacity}
-		}
-	} else if l.inUse >= l.global {
+	if l.inUse >= l.global {
 		l.rejected++
 		return &BusyError{Key: key, Capacity: l.global}
+	}
+	if capacity, ok := l.perKey[key]; ok && l.keyInUse[key] >= capacity {
+		l.rejected++
+		return &BusyError{Key: key, Capacity: capacity}
 	}
 	l.inUse++
 	l.keyInUse[key]++
