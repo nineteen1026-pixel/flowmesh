@@ -165,7 +165,10 @@ func (p *Plan) Width() int {
 }
 
 // CriticalPath returns one longest chain through the plan. Ties are
-// broken by topological order, so the result is deterministic.
+// broken by insertion order — successors are already returned in that
+// order, so the first candidate on the next lower height wins — which
+// makes the result deterministic. The plan never mutates the graph it
+// was derived from: Successors returns an independent copy.
 func (p *Plan) CriticalPath(g *dag.Graph) ([]string, error) {
 	if g == nil || g.Len() == 0 {
 		return nil, ErrEmptyGraph
@@ -189,9 +192,6 @@ func (p *Plan) CriticalPath(g *dag.Graph) ([]string, error) {
 		if err != nil {
 			return nil, err
 		}
-		sort.SliceStable(successors, func(a, b int) bool {
-			return successors[a] < successors[b]
-		})
 		next := ""
 		for _, candidate := range successors {
 			if p.height[candidate] == p.height[current]-1 {
