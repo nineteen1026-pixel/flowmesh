@@ -80,6 +80,9 @@ func WorkflowWithLimits(wf *model.Workflow, limits Limits) error {
 // conditions of the workflow read. It returns nil when nothing is missing.
 func Vars(wf *model.Workflow, vars map[string]string) error {
 	issues := CollectVars(wf, vars)
+	if len(issues) == 0 {
+		return nil
+	}
 	name := ""
 	if wf != nil {
 		name = wf.Name
