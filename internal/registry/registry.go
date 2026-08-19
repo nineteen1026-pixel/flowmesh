@@ -101,7 +101,9 @@ func (r *Registry) RegisterFunc(kind string, f HandlerFunc) error {
 type Table map[string]Handler
 
 // RegisterTable installs every entry of t in sorted type order. It stops at
-// the first entry it cannot install and reports why.
+// the first entry it cannot install and reports why. A nil handler is an
+// error, not silently skipped, so a half-built table cannot masquerade as a
+// complete one.
 func (r *Registry) RegisterTable(t Table) error {
 	kinds := make([]string, 0, len(t))
 	for kind := range t {
@@ -111,7 +113,7 @@ func (r *Registry) RegisterTable(t Table) error {
 	for _, kind := range kinds {
 		h := t[kind]
 		if h == nil {
-			continue
+			return ErrNilHandler
 		}
 		if err := r.Register(kind, h); err != nil {
 			return err
