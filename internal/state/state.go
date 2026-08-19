@@ -52,8 +52,8 @@ func (e *TransitionError) Error() string {
 	return fmt.Sprintf("state: illegal transition %s -> %s", e.From, e.To)
 }
 
-// Cause reports the sentinel behind the rejected transition.
-func (e *TransitionError) Cause() error { return ErrIllegalTransition }
+// Unwrap ties the concrete error to the ErrIllegalTransition sentinel.
+func (e *TransitionError) Unwrap() error { return ErrIllegalTransition }
 
 // UnknownStateError reports a value that is not part of the state set.
 type UnknownStateError struct {

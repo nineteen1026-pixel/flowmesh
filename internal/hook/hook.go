@@ -88,8 +88,8 @@ func (e *MultiError) Error() string {
 		len(e.Errors), e.Phase, strings.Join(parts, "; "))
 }
 
-// Causes exposes the aggregated errors.
-func (e *MultiError) Causes() []error { return e.Errors }
+// Unwrap exposes the aggregated errors.
+func (e *MultiError) Unwrap() []error { return e.Errors }
 
 type entry struct {
 	name string
