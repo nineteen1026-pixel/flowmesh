@@ -103,7 +103,8 @@ func (w *Workflow) Types() []string {
 }
 
 // ConditionVars lists, sorted and deduplicated, the run variables the task
-// conditions of the workflow read.
+// conditions of the workflow read. Names the scheduler injects itself are
+// left out because a run does not have to declare them.
 func (w *Workflow) ConditionVars() []string {
 	if w == nil {
 		return nil
@@ -119,7 +120,7 @@ func (w *Workflow) ConditionVars() []string {
 			continue
 		}
 		for _, name := range names {
-			if seen[name] {
+			if seen[name] || injected(name) {
 				continue
 			}
 			seen[name] = true
@@ -128,6 +129,12 @@ func (w *Workflow) ConditionVars() []string {
 	}
 	sort.Strings(out)
 	return out
+}
+
+// injected reports whether the scheduler puts name into the condition
+// environment on its own.
+func injected(name string) bool {
+	return name == "run.id" || name == "run.workflow" || strings.HasPrefix(name, "state.")
 }
 
 // Clone returns a deep copy of the workflow.
