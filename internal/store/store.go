@@ -199,14 +199,9 @@ func (m *Memory) Import(payloads [][]byte) (int, error) {
 		if err != nil {
 			return saved, fmt.Errorf("store: decode snapshot %d: %w", i, err)
 		}
-		m.mu.Lock()
-		if _, ok := m.runs[run.ID]; !ok {
-			m.order = append(m.order, run.ID)
+		if err := m.Save(run); err != nil {
+			return saved, fmt.Errorf("store: save snapshot %d: %w", i, err)
 		}
-		m.runs[run.ID] = run.Clone()
-		m.saves++
-		m.evictLocked()
-		m.mu.Unlock()
 		saved++
 	}
 	return saved, nil

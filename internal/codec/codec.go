@@ -119,13 +119,9 @@ func EncodeIndent(run *model.Run, encodedAt time.Time, indent string) ([]byte, e
 func EncodeAll(runs []*model.Run, encodedAt time.Time) ([][]byte, error) {
 	out := make([][]byte, 0, len(runs))
 	for i, run := range runs {
-		body, err := json.Marshal(run)
+		payload, err := Encode(run, encodedAt)
 		if err != nil {
-			return nil, fmt.Errorf("codec: marshal run %d: %w", i, err)
-		}
-		payload, err := json.Marshal(Envelope{Version: Version, EncodedAt: encodedAt, Run: body})
-		if err != nil {
-			return nil, fmt.Errorf("codec: marshal envelope %d: %w", i, err)
+			return nil, fmt.Errorf("codec: run %d: %w", i, err)
 		}
 		out = append(out, payload)
 	}
