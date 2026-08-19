@@ -109,11 +109,7 @@ func (r *Registry) RegisterTable(t Table) error {
 	}
 	sort.Strings(kinds)
 	for _, kind := range kinds {
-		h := t[kind]
-		if h == nil {
-			continue
-		}
-		if err := r.Register(kind, h); err != nil {
+		if err := r.Register(kind, t[kind]); err != nil {
 			return err
 		}
 	}

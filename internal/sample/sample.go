@@ -104,7 +104,7 @@ var latency = map[string]time.Duration{
 
 // Kinds lists the task types the demonstration handlers implement.
 func Kinds() []string {
-	return []string{"extract", "load", "notification", "transform", "verify"}
+	return []string{"extract", "load", "notify", "transform", "verify"}
 }
 
 // Table builds the handler table of the demonstration workflow, keyed by
