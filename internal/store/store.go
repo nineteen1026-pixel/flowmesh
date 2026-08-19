@@ -218,7 +218,10 @@ func (m *Memory) After(id string, limit int) ([]*model.Run, bool) {
 		if run.ID != id {
 			continue
 		}
-		from := i
+		from := i + 1
+		if from >= len(all) {
+			return nil, true
+		}
 		to := from + limit
 		if to > len(all) {
 			to = len(all)

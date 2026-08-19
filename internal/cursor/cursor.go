@@ -81,7 +81,7 @@ func (c Cursor) Next(returned, total int) (Cursor, bool) {
 	if returned <= 0 {
 		return Cursor{}, false
 	}
-	next := Cursor{Offset: c.Offset + c.Limit, Limit: c.Limit}
+	next := Cursor{Offset: c.Offset + returned, Limit: c.Limit}
 	if next.Offset >= total {
 		return Cursor{}, false
 	}
