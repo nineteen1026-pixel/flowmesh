@@ -209,6 +209,10 @@ func (m *Memory) Import(payloads [][]byte) (int, error) {
 
 // After returns up to limit runs that follow the run with the given id in
 // the newest first order. It reports false when the id is unknown.
+//
+// The anchor itself is excluded: the page begins at the entry directly
+// behind the anchor so callers paging past a known run see each run exactly
+// once. An anchor with no successor yields an empty page (still found).
 func (m *Memory) After(id string, limit int) ([]*model.Run, bool) {
 	if limit <= 0 {
 		return nil, false
@@ -218,7 +222,10 @@ func (m *Memory) After(id string, limit int) ([]*model.Run, bool) {
 		if run.ID != id {
 			continue
 		}
-		from := i
+		from := i + 1
+		if from >= len(all) {
+			return []*model.Run{}, true
+		}
 		to := from + limit
 		if to > len(all) {
 			to = len(all)
