@@ -215,9 +215,10 @@ func (r *Ring) Query(f Filter) []Entry {
 // Newest returns the entries matching f, newest first. It is the order the
 // operator view reads log pages in.
 func (r *Ring) Newest(f Filter) []Entry {
-	out := r.Query(f)
-	for i := 0; i < len(out)/2; i++ {
-		out[i] = out[len(out)-1-i]
+	matched := r.Query(f)
+	out := make([]Entry, 0, len(matched))
+	for i := len(matched) - 1; i >= 0; i-- {
+		out = append(out, matched[i])
 	}
 	return out
 }

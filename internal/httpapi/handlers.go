@@ -237,7 +237,7 @@ func (a *API) handleLogs(w http.ResponseWriter, r *http.Request) {
 	window := entries[from:to]
 	writeJSON(w, http.StatusOK, logsResponse{
 		Entries: window,
-		Page:    buildPage(c, len(window), a.logs.Len()),
+		Page:    buildPage(c, len(window), len(entries)),
 		Evicted: a.logs.Evicted(),
 	})
 }
